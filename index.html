@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Acceso</title>
+    <style>
+        /* Estilos CSS Base */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 320px;
+        }
+        .login-card h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .alert {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2>Iniciar Sesión</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" required>
+            </div>
+            <button type="submit">Ingresar</button>
+        </form>
+        
+        <!-- Contenedor para mostrar mensajes del servidor -->
+        <div id="mensajeAlerta" class="alert"></div>
+    </div>
+
+    <!-- Lógica de JavaScript -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Evita que la página se recargue
+
+            // Obtener valores de los inputs
+            const usuarioInput = document.getElementById('usuario').value;
+            const contrasenaInput = document.getElementById('contrasena').value;
+            const alerta = document.getElementById('mensajeAlerta');
+
+            // Ocultar alerta previa
+            alerta.style.display = 'none';
+
+            try {
+                // Hacer la petición POST al endpoint de FastAPI
+                const respuesta = await fetch('http://127.0.0.1:8000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        usuario: usuarioInput,
+                        contrasena: contrasenaInput
+                    })
+                });
+
+                const resultado = await respuesta.json();
+
+                if (respuesta.ok) {
+                    // Si el estado es 200 OK
+                    alerta.className = "alert alert-success";
+                    alerta.innerText = resultado.mensaje;
+                    alerta.style.display = 'block';
+                } else {
+                    // Si el servidor responde con error (401, etc.)
+                    alerta.className = "alert alert-error";
+                    alerta.innerText = resultado.detail || "Error en el acceso";
+                    alerta.style.display = 'block';
+                }
+
+            } catch (error) {
+                // Si el servidor está apagado o no hay conexión
+                alerta.className = "alert alert-error";
+                alerta.innerText = "No se pudo conectar con el servidor.";
+                alerta.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
